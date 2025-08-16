@@ -13,11 +13,17 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // User::factory(10)->create();
+        // Створюємо 10 авторів
+        $authors = \App\Models\Author::factory(10)->create();
 
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
-        ]);
+        // Створюємо 20 книг
+        $books = \App\Models\Book::factory(20)->create();
+
+        // Прив'язуємо авторів до книг (many-to-many)
+        foreach ($books as $book) {
+            $book->authors()->attach(
+                $authors->random(rand(1, 3))->pluck('id')->toArray()
+            );
+        }
     }
 }
