@@ -3,17 +3,53 @@
 namespace App\Http\Controllers;
 
 use App\Models\Author;
+use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class AuthorController extends Controller
 {
-    public function index(): View
+    public function index(Request $request)
     {
-        $authors = Author::withCount('books')
-            ->orderBy('last_name')
-            ->paginate(12);
+        $query = Author::withCount('books');
+
+        if ($request->has('search')) {
+            $search = $request->get('search');
+            $query->where('last_name', 'like', "%{$search}%")
+                  ->orWhere('first_name', 'like', "%{$search}%");
+        }
+
+        if ($request->has('sort')) {
+            $sort = $request->get('sort', 'last_name');
+            $direction = $request->get('direction', 'asc');
+            $query->orderBy($sort, $direction);
+        } else {
+            $query->orderBy('last_name');
+        }
+
+        $authors = $query->paginate(15);
+
+        if ($request->ajax()) {
+            return view('authors.table', compact('authors'));
+        }
 
         return view('authors.index', compact('authors'));
+    }
+
+    public function store(Request $request)
+    {
+        $validated = $request->validate([
+            'last_name' => 'required|string|min:3|max:255',
+            'first_name' => 'required|string|max:255',
+            'middle_name' => 'nullable|string|max:255',
+        ]);
+
+        $author = Author::create($validated);
+
+        if ($request->ajax()) {
+            return response()->json(['success' => true]);
+        }
+
+        return redirect()->route('authors.index');
     }
 
     public function show(Author $author): View
