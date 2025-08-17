@@ -60,4 +60,44 @@ class AuthorController extends Controller
         
         return view('authors.show', compact('author'));
     }
+
+    public function update(Request $request, Author $author)
+    {
+        $validated = $request->validate([
+            'last_name' => 'required|string|min:3|max:255',
+            'first_name' => 'required|string|max:255',
+            'middle_name' => 'nullable|string|max:255',
+        ]);
+
+        $author->update($validated);
+
+        if ($request->ajax()) {
+            return response()->json(['success' => true]);
+        }
+
+        return redirect()->route('authors.index');
+    }
+
+    public function destroy(Author $author)
+    {
+        try {
+            $author->delete();
+
+            if (request()->ajax()) {
+                return response()->json(['success' => true]);
+            }
+
+            return redirect()->route('authors.index')->with('success', 'Author deleted successfully');
+        } catch (\Exception $e) {
+            if (request()->ajax()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Cannot delete author with associated books'
+                ], 422);
+            }
+
+            return redirect()->route('authors.index')
+                ->with('error', 'Cannot delete author with associated books');
+        }
+    }
 }
