@@ -1,11 +1,124 @@
-@import 'tailwindcss';
+/* Bootstrap */
+@import 'bootstrap/dist/css/bootstrap.min.css';
 
-@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
-@source '../../storage/framework/views/*.php';
-@source '../**/*.blade.php';
-@source '../**/*.js';
+/* Custom styles */
+body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
 
-@theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
+main {
+    flex: 1;
+}
+
+.footer {
+    margin-top: auto;
+}
+
+/* Card styles */
+.book-card {
+    height: 100%;
+    transition: transform 0.2s;
+}
+
+.book-card:hover {
+    transform: translateY(-5px);
+}
+
+.book-card .card-img-top {
+    height: 300px;
+    object-fit: cover;
+}
+
+/* Author card styles */
+.author-card {
+    height: 100%;
+    transition: transform 0.2s;
+}
+
+.author-card:hover {
+    transform: translateY(-5px);
+}
+
+/* Navigation active state */
+.navbar-nav .nav-link.active {
+    font-weight: bold;
+    color: #fff !important;
+}
+
+/* Pagination styling */
+.pagination {
+    justify-content: center;
+    margin-top: 2rem;
+}
+
+.page-item {
+    margin: 0 2px;
+}
+
+.page-item .page-link {
+    border-radius: 4px;
+    color: #0d6efd;
+    padding: 0.5rem 1rem;
+    transition: all 0.2s ease-in-out;
+}
+
+.page-item.active .page-link {
+    background-color: #0d6efd;
+    border-color: #0d6efd;
+    color: white;
+}
+
+.page-item.disabled .page-link {
+    color: #6c757d;
+    pointer-events: none;
+    background-color: #fff;
+    border-color: #dee2e6;
+}
+
+.page-link:hover {
+    z-index: 2;
+    color: #0a58ca;
+    background-color: #e9ecef;
+    border-color: #dee2e6;
+}
+
+/* Book details */
+.book-detail-image {
+    max-height: 400px;
+    object-fit: contain;
+}
+
+/* General spacing */
+.section-header {
+    margin-bottom: 2rem;
+    padding-bottom: 1rem;
+    border-bottom: 2px solid #dee2e6;
+}
+
+/* Custom container padding */
+.custom-container {
+    padding-top: 2rem;
+    padding-bottom: 2rem;
+}
+
+/* Alert messages */
+.alert {
+    margin-bottom: 1rem;
+}
+
+/* Button hover effects */
+.btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+}
+
+/* List group custom styling */
+.list-group-item {
+    transition: background-color 0.2s;
+}
+
+.list-group-item:hover {
+    background-color: #f8f9fa;
 }
