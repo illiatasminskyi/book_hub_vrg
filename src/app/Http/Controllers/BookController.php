@@ -48,7 +48,7 @@ class BookController extends Controller
         $validated = $request->validate([
             'title' => 'required|string|max:255',
             'description' => 'nullable|string',
-            'image' => 'nullable|image|mimes:jpg,png|max:2048',
+            'image' => 'nullable|image|mimes:jpg,jpeg,png|max:2048', // Max 2MB
             'published_at' => 'required|date',
             'authors' => 'required|array|min:1',
             'authors.*' => 'exists:authors,id'
@@ -57,7 +57,7 @@ class BookController extends Controller
         if ($request->hasFile('image')) {
             $file = $request->file('image');
             $filename = Str::uuid() . '.' . $file->getClientOriginalExtension();
-            $file->storeAs('public/books', $filename);
+            $path = $file->storeAs('books', $filename, 'public');
             $validated['image'] = $filename;
         }
 
@@ -83,7 +83,7 @@ class BookController extends Controller
         $validated = $request->validate([
             'title' => 'required|string|max:255',
             'description' => 'nullable|string',
-            'image' => 'nullable|image|mimes:jpg,png|max:2048',
+            'image' => 'nullable|image|mimes:jpg,jpeg,png|max:2048', // Max 2MB
             'published_at' => 'required|date',
             'authors' => 'required|array|min:1',
             'authors.*' => 'exists:authors,id'
@@ -91,12 +91,12 @@ class BookController extends Controller
 
         if ($request->hasFile('image')) {
             if ($book->image) {
-                Storage::delete('public/books/' . $book->image);
+                Storage::disk('public')->delete('books/' . $book->image);
             }
 
             $file = $request->file('image');
             $filename = Str::uuid() . '.' . $file->getClientOriginalExtension();
-            $file->storeAs('public/books', $filename);
+            $path = $file->storeAs('books', $filename, 'public');
             $validated['image'] = $filename;
         }
 
@@ -112,16 +112,28 @@ class BookController extends Controller
 
     public function destroy(Book $book)
     {
-        if ($book->image) {
-            Storage::delete('public/books/' . $book->image);
+        try {
+            // Delete image if exists
+            if ($book->image) {
+                Storage::disk('public')->delete('books/' . $book->image);
+            }
+
+            $book->delete();
+
+            if (request()->ajax()) {
+                return response()->json(['success' => true]);
+            }
+
+            return redirect()->route('books.index')->with('success', 'Book deleted successfully');
+        } catch (\Exception $e) {
+            if (request()->ajax()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Error deleting book'
+                ], 500);
+            }
+
+            return redirect()->route('books.index')->with('error', 'Error deleting book');
         }
-
-        $book->delete();
-
-        if (request()->ajax()) {
-            return response()->json(['success' => true]);
-        }
-
-        return redirect()->route('books.index');
     }
 }

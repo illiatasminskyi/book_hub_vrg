@@ -17,7 +17,12 @@
                     <td>{{ Str::limit($book->description, 100) }}</td>
                     <td>
                         @if($book->image)
-                            <img src="{{ asset('storage/books/' . $book->image) }}" alt="{{ $book->title }}" style="max-height: 50px;">
+                            <img src="{{ Storage::disk('public')->url('books/' . $book->image) }}" 
+                                 alt="{{ $book->title }}" 
+                                 class="img-thumbnail"
+                                 style="max-height: 50px;">
+                        @else
+                            <span class="text-muted">No image</span>
                         @endif
                     </td>
                     <td>
