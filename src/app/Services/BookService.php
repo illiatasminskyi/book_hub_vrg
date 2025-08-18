@@ -3,13 +3,15 @@
 namespace App\Services;
 
 use App\Models\Book;
+use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 class BookService
 {
-    public function getFilteredBooks($request)
+    public function getFilteredBooks(Request $request): LengthAwarePaginator
     {
         $query = Book::with('authors');
 
@@ -48,19 +50,21 @@ class BookService
         return $query->paginate(15);
     }
 
-    public function createBook($data)
+    public function createBook(array $data): Book
     {
         if (isset($data['image']) && $data['image'] instanceof UploadedFile) {
             $data['image'] = $this->handleImageUpload($data['image']);
         }
 
         $book = Book::create($data);
-        $book->authors()->sync($data['authors']);
+        if (isset($data['authors'])) {
+            $book->authors()->sync($data['authors']);
+        }
 
         return $book;
     }
 
-    public function updateBook(Book $book, $data)
+    public function updateBook(Book $book, array $data): Book
     {
         if (isset($data['image']) && $data['image'] instanceof UploadedFile) {
             $this->deleteBookImage($book);
@@ -73,7 +77,7 @@ class BookService
         return $book;
     }
 
-    public function deleteBook(Book $book)
+    public function deleteBook(Book $book): bool
     {
         $this->deleteBookImage($book);
         return $book->delete();

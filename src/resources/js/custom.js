@@ -1,11 +1,27 @@
+// Constants
+const SEARCH_DEBOUNCE_DELAY = 300;
+const TOOLTIP_SHOW_DELAY = 100;
+const TOOLTIP_HIDE_DELAY = 300;
+
+/**
+ * Initialize all UI components and event listeners
+ */
 $(document).ready(function() {
-    var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'))
-    var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
-        return new bootstrap.Tooltip(tooltipTriggerEl, {
-            html: true,
-            delay: { show: 100, hide: 300 }
+    // Initialize tooltips
+    try {
+        const tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+        tooltipTriggerList.map(function (tooltipTriggerEl) {
+            return new bootstrap.Tooltip(tooltipTriggerEl, {
+                html: true,
+                delay: { 
+                    show: TOOLTIP_SHOW_DELAY, 
+                    hide: TOOLTIP_HIDE_DELAY 
+                }
+            });
         });
-    });
+    } catch (e) {
+        console.error('Error initializing tooltips:', e);
+    }
 
     if (typeof Fancybox !== 'undefined') {
         Fancybox.bind("[data-fancybox]", {
@@ -28,25 +44,10 @@ $(document).ready(function() {
         console.error('Error initializing Select2:', e);
     }
 
+    // Handle search and sort
     let searchTimer;
-    
     $('#search, #sort').on('input change', function() {
         clearTimeout(searchTimer);
-        searchTimer = setTimeout(refreshTable, 300);
+        searchTimer = setTimeout(refreshTable, SEARCH_DEBOUNCE_DELAY);
     });
 });
-
-function refreshTable() {
-    const search = $('#search').val();
-    const [sort, direction] = $('#sort').val().split(',');
-    const path = window.location.pathname;
-    
-    $.get(path, {
-        search: search,
-        sort: sort,
-        direction: direction
-    }, function(data) {
-        const tableId = path.includes('books') ? '#books-table' : '#authors-table';
-        $(tableId).html(data);
-    });
-}

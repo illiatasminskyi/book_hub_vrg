@@ -26,20 +26,20 @@
         @include('components.footer')
 
         <div class="toast-container position-fixed bottom-0 end-0 p-3">
-            <div id="successToast" class="toast" role="alert" aria-live="assertive" aria-atomic="true">
+            <div id="successToast" class="toast success-toast" role="alert" aria-live="assertive" aria-atomic="true">
                 <div class="toast-header bg-success text-white">
                     <strong class="me-auto">Success</strong>
                     <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Close"></button>
                 </div>
-                <div class="toast-body" id="successToastBody"></div>
+                <div class="toast-body"></div>
             </div>
 
-            <div id="errorToast" class="toast" role="alert" aria-live="assertive" aria-atomic="true">
+            <div id="errorToast" class="toast error-toast" role="alert" aria-live="assertive" aria-atomic="true">
                 <div class="toast-header bg-danger text-white">
                     <strong class="me-auto">Error</strong>
                     <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Close"></button>
                 </div>
-                <div class="toast-body" id="errorToastBody"></div>
+                <div class="toast-body"></div>
             </div>
         </div>
     </div>

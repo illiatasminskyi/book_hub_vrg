@@ -1,4 +1,13 @@
 const ModalHandlers = {
+    init: function() {
+        // Global handler for all modal windows
+        $(document).on('hide.bs.modal', '.modal', function () {
+            $('.modal-backdrop').remove();
+            $('body').removeClass('modal-open');
+            $('body').css('padding-right', '');
+        });
+    },
+
     handleErrors: function(errors, form) {
         form.find('.is-invalid').removeClass('is-invalid');
         form.find('.invalid-feedback').empty();
@@ -66,3 +75,8 @@ const ModalHandlers = {
 };
 
 window.ModalHandlers = ModalHandlers;
+
+// Initialize modal handlers when document is ready
+$(document).ready(function() {
+    ModalHandlers.init();
+});

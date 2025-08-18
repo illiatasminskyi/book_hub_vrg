@@ -2,10 +2,11 @@ import $ from 'jquery';
 window.$ = window.jQuery = $;
 
 import 'bootstrap';
-import Select2 from 'select2';
+import select2 from 'select2';
 import axios from 'axios';
 
-$.fn.select2 = Select2;
+// Initialize Select2
+$().select2 = select2();
 
 window.axios = axios;
 

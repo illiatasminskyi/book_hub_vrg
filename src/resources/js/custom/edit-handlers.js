@@ -41,8 +41,22 @@ $(document).ready(function() {
         e.preventDefault();
         
         const form = $(this);
+        
+        // Prevent double submission
+        if (form.data('submitting')) {
+            return false;
+        }
+        form.data('submitting', true);
+        
         const formData = new FormData(this);
         formData.append('_method', 'PUT');
+
+        // Reset previous errors
+        form.find('.is-invalid').removeClass('is-invalid');
+        form.find('.invalid-feedback').empty();
+
+        // Show loading state
+        UIHandlers.showLoading(form);
 
         $.ajax({
             url: form.attr('action'),
@@ -51,24 +65,27 @@ $(document).ready(function() {
             processData: false,
             contentType: false,
             success: function(response) {
-                if (response.success) {
-                    form.closest('.modal').modal('hide');
-
-                    ModalHandlers.showSuccessToast('Item updated successfully');
-
-                    if (typeof refreshTable === 'function') {
-                        refreshTable();
-                    }
-
-                    ModalHandlers.resetForm(form);
-                }
+                const modal = form.closest('.modal');
+                modal.modal('hide');
+                showSuccessToast('Item updated successfully');
+                refreshTable();
+                ModalHandlers.resetForm(form);
             },
             error: function(xhr) {
                 if (xhr.status === 422) {
-                    ModalHandlers.handleErrors(xhr.responseJSON.errors, form);
+                    const errors = xhr.responseJSON.errors;
+                    Object.keys(errors).forEach(field => {
+                        const input = form.find(`[name="${field}"]`);
+                        input.addClass('is-invalid');
+                        input.siblings('.invalid-feedback').text(errors[field][0]);
+                    });
                 } else {
-                    ModalHandlers.showErrorToast('An error occurred while updating the item');
+                    showErrorToast('An error occurred while updating the item');
                 }
+            },
+            complete: function() {
+                form.data('submitting', false);
+                UIHandlers.hideLoading(form);
             }
         });
     });
