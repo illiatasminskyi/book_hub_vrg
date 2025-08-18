@@ -14,8 +14,7 @@ class AuthorController extends Controller
 
         if ($request->has('search')) {
             $search = $request->get('search');
-            $query->where('last_name', 'like', "%{$search}%")
-                  ->orWhere('first_name', 'like', "%{$search}%");
+            $query->where('last_name', 'like', "%{$search}%")->orWhere('first_name', 'like', "%{$search}%");
         }
 
         if ($request->has('sort')) {

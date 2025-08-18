@@ -42,21 +42,18 @@
     </div>
 </div>
 
-<!-- Modals -->
 @include('books.modals.create')
 @include('books.modals.edit')
 @endsection
 
 @push('scripts')
 <script>
-    // Initialize Select2
     $('.form-select[multiple]').select2({
         theme: 'bootstrap-5',
         width: '100%',
         placeholder: 'Select authors'
     });
 
-    // Search and Sort functionality
     let searchTimer;
     
     $('#search, #sort').on('input change', function() {

@@ -33,8 +33,7 @@ class BookController extends Controller
         }
 
         $books = $query->paginate(15);
-        
-        // Get all authors for the select input in modals
+
         $authors = Author::orderBy('last_name')->get();
 
         if ($request->ajax()) {
@@ -75,7 +74,7 @@ class BookController extends Controller
     public function show(Book $book): View
     {
         $book->load('authors');
-        
+
         return view('books.show', compact('book'));
     }
 
@@ -91,11 +90,10 @@ class BookController extends Controller
         ]);
 
         if ($request->hasFile('image')) {
-            // Delete old image if exists
             if ($book->image) {
                 Storage::delete('public/books/' . $book->image);
             }
-            
+
             $file = $request->file('image');
             $filename = Str::uuid() . '.' . $file->getClientOriginalExtension();
             $file->storeAs('public/books', $filename);
@@ -117,7 +115,7 @@ class BookController extends Controller
         if ($book->image) {
             Storage::delete('public/books/' . $book->image);
         }
-        
+
         $book->delete();
 
         if (request()->ajax()) {

@@ -3,16 +3,13 @@ import 'bootstrap/dist/js/bootstrap.bundle.min.js';
 import './custom/modal-handlers';
 import './custom/edit-handlers';
 
-// Initialize when document is ready
 $(document).ready(function() {
-    // Initialize Select2 for multiple selects
     $('.form-select[multiple]').select2({
         theme: 'bootstrap-5',
         width: '100%',
         placeholder: 'Select authors'
     });
 
-    // Initialize AJAX form submissions
     if ($('#createBookForm').length) {
         handleAjaxSubmit($('#createBookForm'), refreshTable);
     }
@@ -21,7 +18,6 @@ $(document).ready(function() {
         handleAjaxSubmit($('#createAuthorForm'), refreshTable);
     }
 
-    // Delete confirmation
     $(document).on('click', '.delete-book, .delete-author', function(e) {
         e.preventDefault();
         if (confirm('Are you sure you want to delete this item?')) {
