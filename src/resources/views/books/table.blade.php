@@ -31,8 +31,7 @@
                                data-caption="{{ $book->title }}">
                                 <img src="{{ Storage::disk('public')->url('books/' . $book->image) }}" 
                                      alt="{{ $book->title }}" 
-                                     class="img-thumbnail"
-                                     style="max-height: 50px;">
+                                     class="img-thumbnail">
                             </a>
                         @else
                             <span class="text-muted">No image</span>
@@ -68,15 +67,3 @@
 <div class="d-flex justify-content-center">
     {{ $books->links() }}
 </div>
-
-<script>
-    $(document).ready(function() {
-        var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
-        var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
-            return new bootstrap.Tooltip(tooltipTriggerEl, {
-                html: true,
-                delay: { show: 100, hide: 300 }
-            });
-        });
-    });
-</script>

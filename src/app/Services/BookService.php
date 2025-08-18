@@ -31,7 +31,16 @@ class BookService
         if ($request->has('sort')) {
             $sort = $request->get('sort', 'title');
             $direction = $request->get('direction', 'asc');
-            $query->orderBy($sort, $direction);
+
+            if (in_array($sort, ['first_name', 'last_name'])) {
+                $query->join('author_book', 'books.id', '=', 'author_book.book_id')
+                      ->join('authors', 'authors.id', '=', 'author_book.author_id')
+                      ->orderBy("authors.{$sort}", $direction)
+                      ->select('books.*')
+                      ->distinct();
+            } else {
+                $query->orderBy($sort, $direction);
+            }
         } else {
             $query->latest('published_at');
         }

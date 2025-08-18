@@ -1,8 +1,13 @@
 import './bootstrap';
 import 'bootstrap/dist/js/bootstrap.bundle.min.js';
+import Select2 from 'select2';
 import './custom/modal-handlers';
 import './custom/edit-handlers';
 import './custom';
+
+if (window.jQuery) {
+    window.jQuery.fn.select2 = Select2;
+}
 
 $(document).ready(function() {
     $('.form-select[multiple]').select2({

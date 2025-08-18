@@ -59,27 +59,3 @@
 @include('authors.modals.create')
 @include('authors.modals.edit')
 @endsection
-
-@push('scripts')
-<script>
-    let searchTimer;
-
-    $('#search, #sort').on('input change', function() {
-        clearTimeout(searchTimer);
-        searchTimer = setTimeout(refreshTable, 300);
-    });
-
-    function refreshTable() {
-        const search = $('#search').val();
-        const [sort, direction] = $('#sort').val().split(',');
-
-        $.get("{{ route('authors.index') }}", {
-            search: search,
-            sort: sort,
-            direction: direction
-        }, function(data) {
-            $('#authors-table').html(data);
-        });
-    }
-</script>
-@endpush

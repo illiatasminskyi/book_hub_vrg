@@ -15,7 +15,7 @@
                     <td>{{ $author->last_name }}</td>
                     <td>{{ $author->first_name }}</td>
                     <td>{{ $author->middle_name }}</td>
-                    <td style="width: 30%; white-space: normal;">
+                    <td class="w-30">
                         <div class="books-list">
                             @foreach($author->books as $book)
                                 <a href="{{ route('books.index', ['id' => $book->id]) }}" class="book-link">

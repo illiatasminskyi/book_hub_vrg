@@ -56,33 +56,3 @@
 @include('books.modals.create')
 @include('books.modals.edit')
 @endsection
-
-@push('scripts')
-<script>
-    $('.form-select[multiple]').select2({
-        theme: 'bootstrap-5',
-        width: '100%',
-        placeholder: 'Select authors'
-    });
-
-    let searchTimer;
-    
-    $('#search, #sort').on('input change', function() {
-        clearTimeout(searchTimer);
-        searchTimer = setTimeout(refreshTable, 300);
-    });
-
-    function refreshTable() {
-        const search = $('#search').val();
-        const [sort, direction] = $('#sort').val().split(',');
-        
-        $.get("{{ route('books.index') }}", {
-            search: search,
-            sort: sort,
-            direction: direction
-        }, function(data) {
-            $('#books-table').html(data);
-        });
-    }
-</script>
-@endpush
