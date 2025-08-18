@@ -54,10 +54,37 @@ ide-helper-models:
 ide-helper-meta:
 	docker compose exec app php artisan ide-helper:meta
 
+# Initialize project
+init:
+	@echo "🚀 Initializing project..."
+	@if [ ! -f src/.env ]; then \
+		echo "📝 Creating .env file..."; \
+		cp src/.env.example src/.env; \
+	fi
+	@echo "🐳 Starting Docker containers..."
+	@make up
+	@echo "⌛ Waiting for containers to be ready..."
+	@sleep 5
+	@echo "📦 Installing composer dependencies..."
+	@make composer cmd="install"
+	@echo "🔑 Generating application key..."
+	@make artisan cmd="key:generate"
+	@echo "📦 Installing npm dependencies..."
+	@make npm cmd="install"
+	@echo "🏗️ Building frontend assets..."
+	@make npm cmd="run build"
+	@echo "🔄 Running migrations..."
+	@make migrate
+	@echo "🌱 Seeding database..."
+	@make seed
+	@echo "⚡ Optimizing application..."
+	@make optimize
+	@echo "✨ Project initialization completed!"
+	@echo "🌐 Application is available at http://localhost:8080"
+	@echo "🔧 phpMyAdmin is available at http://localhost:8081"
+
 # Usage examples:
-# make up
-# make down
-# make bash
-# make artisan cmd="cache:clear"
-# make composer cmd="install"
-# make npm cmd="run dev"
+# make init  - Initialize project (recommended for first run)
+# make up    - Start Docker containers
+# make down  - Stop Docker containers
+# make bash  - Access container's bash
