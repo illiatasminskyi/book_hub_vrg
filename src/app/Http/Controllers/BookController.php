@@ -2,44 +2,25 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Book;
+use App\Http\Requests\BookRequest;
 use App\Models\Author;
+use App\Models\Book;
+use App\Services\BookService;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class BookController extends Controller
 {
+    protected $bookService;
+
+    public function __construct(BookService $bookService)
+    {
+        $this->bookService = $bookService;
+    }
+
     public function index(Request $request)
     {
-        $query = Book::with('authors');
-
-        if ($request->has('id')) {
-            $query->where('id', $request->get('id'));
-        }
-
-        if ($request->has('search')) {
-            $search = $request->get('search');
-            $query->where(function($q) use ($search) {
-                $q->where('title', 'like', "%{$search}%")
-                    ->orWhereHas('authors', function ($q) use ($search) {
-                        $q->where('last_name', 'like', "%{$search}%")
-                            ->orWhere('first_name', 'like', "%{$search}%");
-                    });
-            });
-        }
-
-        if ($request->has('sort')) {
-            $sort = $request->get('sort', 'title');
-            $direction = $request->get('direction', 'asc');
-            $query->orderBy($sort, $direction);
-        } else {
-            $query->latest('published_at');
-        }
-
-        $books = $query->paginate(15);
-
+        $books = $this->bookService->getFilteredBooks($request);
         $authors = Author::orderBy('last_name')->get();
 
         if ($request->ajax()) {
@@ -49,26 +30,9 @@ class BookController extends Controller
         return view('books.index', compact('books', 'authors'));
     }
 
-    public function store(Request $request)
+    public function store(BookRequest $request)
     {
-        $validated = $request->validate([
-            'title' => 'required|string|max:255',
-            'description' => 'nullable|string',
-            'image' => 'nullable|image|mimes:jpg,jpeg,png|max:2048', // Max 2MB
-            'published_at' => 'required|date',
-            'authors' => 'required|array|min:1',
-            'authors.*' => 'exists:authors,id'
-        ]);
-
-        if ($request->hasFile('image')) {
-            $file = $request->file('image');
-            $filename = Str::uuid() . '.' . $file->getClientOriginalExtension();
-            $path = $file->storeAs('books', $filename, 'public');
-            $validated['image'] = $filename;
-        }
-
-        $book = Book::create($validated);
-        $book->authors()->sync($validated['authors']);
+        $this->bookService->createBook($request->validated());
 
         if ($request->ajax()) {
             return response()->json(['success' => true]);
@@ -84,30 +48,9 @@ class BookController extends Controller
         return view('books.show', compact('book'));
     }
 
-    public function update(Request $request, Book $book)
+    public function update(BookRequest $request, Book $book)
     {
-        $validated = $request->validate([
-            'title' => 'required|string|max:255',
-            'description' => 'nullable|string',
-            'image' => 'nullable|image|mimes:jpg,jpeg,png|max:2048', // Max 2MB
-            'published_at' => 'required|date',
-            'authors' => 'required|array|min:1',
-            'authors.*' => 'exists:authors,id'
-        ]);
-
-        if ($request->hasFile('image')) {
-            if ($book->image) {
-                Storage::disk('public')->delete('books/' . $book->image);
-            }
-
-            $file = $request->file('image');
-            $filename = Str::uuid() . '.' . $file->getClientOriginalExtension();
-            $path = $file->storeAs('books', $filename, 'public');
-            $validated['image'] = $filename;
-        }
-
-        $book->update($validated);
-        $book->authors()->sync($validated['authors']);
+        $this->bookService->updateBook($book, $request->validated());
 
         if ($request->ajax()) {
             return response()->json(['success' => true]);
@@ -119,12 +62,7 @@ class BookController extends Controller
     public function destroy(Book $book)
     {
         try {
-            // Delete image if exists
-            if ($book->image) {
-                Storage::disk('public')->delete('books/' . $book->image);
-            }
-
-            $book->delete();
+            $this->bookService->deleteBook($book);
 
             if (request()->ajax()) {
                 return response()->json(['success' => true]);

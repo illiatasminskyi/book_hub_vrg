@@ -2,37 +2,23 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\AuthorRequest;
 use App\Models\Author;
+use App\Services\AuthorService;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class AuthorController extends Controller
 {
+    protected $authorService;
+
+    public function __construct(AuthorService $authorService)
+    {
+        $this->authorService = $authorService;
+    }
     public function index(Request $request)
     {
-        $query = Author::with('books')->withCount('books');
-
-        if ($request->has('id')) {
-            $query->where('id', $request->get('id'));
-        }
-
-        if ($request->has('search')) {
-            $search = $request->get('search');
-            $query->where(function($q) use ($search) {
-                $q->where('last_name', 'like', "%{$search}%")
-                  ->orWhere('first_name', 'like', "%{$search}%");
-            });
-        }
-
-        if ($request->has('sort')) {
-            $sort = $request->get('sort', 'last_name');
-            $direction = $request->get('direction', 'asc');
-            $query->orderBy($sort, $direction);
-        } else {
-            $query->orderBy('last_name');
-        }
-
-        $authors = $query->paginate(15);
+        $authors = $this->authorService->getFilteredAuthors($request);
 
         if ($request->ajax()) {
             return view('authors.table', compact('authors'));
@@ -41,15 +27,9 @@ class AuthorController extends Controller
         return view('authors.index', compact('authors'));
     }
 
-    public function store(Request $request)
+    public function store(AuthorRequest $request)
     {
-        $validated = $request->validate([
-            'last_name' => 'required|string|min:3|max:255',
-            'first_name' => 'required|string|max:255',
-            'middle_name' => 'nullable|string|max:255',
-        ]);
-
-        $author = Author::create($validated);
+        $this->authorService->createAuthor($request->validated());
 
         if ($request->ajax()) {
             return response()->json(['success' => true]);
@@ -67,15 +47,9 @@ class AuthorController extends Controller
         return view('authors.show', compact('author'));
     }
 
-    public function update(Request $request, Author $author)
+    public function update(AuthorRequest $request, Author $author)
     {
-        $validated = $request->validate([
-            'last_name' => 'required|string|min:3|max:255',
-            'first_name' => 'required|string|max:255',
-            'middle_name' => 'nullable|string|max:255',
-        ]);
-
-        $author->update($validated);
+        $this->authorService->updateAuthor($author, $request->validated());
 
         if ($request->ajax()) {
             return response()->json(['success' => true]);
@@ -87,7 +61,7 @@ class AuthorController extends Controller
     public function destroy(Author $author)
     {
         try {
-            $author->delete();
+            $this->authorService->deleteAuthor($author);
 
             if (request()->ajax()) {
                 return response()->json(['success' => true]);
