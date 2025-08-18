@@ -74,12 +74,11 @@ init:
 	@echo "🏗️ Building frontend assets..."
 	@make npm cmd="run build"
 	@echo "📁 Setting up storage..."
-	@docker compose exec --user root app rm -rf public/storage
+	@docker compose exec app rm -rf public/storage || true
 	@docker compose exec app php artisan storage:link
-	@docker compose exec --user root app chown -R www-data:www-data storage
-	@docker compose exec --user root app chmod -R 775 storage
-	@docker compose exec --user root app chown -R www-data:www-data public/storage
-	@docker compose exec --user root app chmod -R 775 public/storage
+	@docker compose exec app chmod -R 775 storage
+	@docker compose exec app chmod -R 775 storage/app/public
+	@docker compose exec app chmod -R 775 public/storage
 	@echo "🔄 Running migrations..."
 	@make migrate
 	@echo "🌱 Seeding database..."
