@@ -2,6 +2,7 @@ import './bootstrap';
 import 'bootstrap/dist/js/bootstrap.bundle.min.js';
 import './custom/modal-handlers';
 import './custom/edit-handlers';
+import './custom';
 
 $(document).ready(function() {
     $('.form-select[multiple]').select2({

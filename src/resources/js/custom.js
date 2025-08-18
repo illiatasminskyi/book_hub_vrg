@@ -3,4 +3,13 @@ document.addEventListener('DOMContentLoaded', function() {
     var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
         return new bootstrap.Tooltip(tooltipTriggerEl)
     });
+
+    Fancybox.bind("[data-fancybox]", {
+        Carousel: {
+            infinite: false
+        },
+        Thumbs: {
+            autoStart: true
+        }
+    });
 });

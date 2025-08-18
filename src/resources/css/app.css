@@ -2,6 +2,7 @@
 @import 'bootstrap/dist/css/bootstrap.min.css';
 
 /* Custom styles */
+@import './custom.css';
 body {
     min-height: 100vh;
     display: flex;
