@@ -73,7 +73,14 @@ init:
 	@make npm cmd="install"
 	@echo "🏗️ Building frontend assets..."
 	@make npm cmd="run build"
-	@echo "🔄 Running migrations..."
+	@echo "� Setting up storage..."
+	@docker compose exec app rm -rf public/storage
+	@docker compose exec app php artisan storage:link
+	@docker compose exec app chown -R www-data:www-data storage
+	@docker compose exec app chmod -R 775 storage
+	@docker compose exec app chown -R www-data:www-data public/storage
+	@docker compose exec app chmod -R 775 public/storage
+	@echo "�🔄 Running migrations..."
 	@make migrate
 	@echo "🌱 Seeding database..."
 	@make seed
