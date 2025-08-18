@@ -39,7 +39,11 @@
                         @endif
                     </td>
                     <td>
-                        {{ $book->authors->pluck('last_name')->join(', ') }}
+                        @foreach($book->authors as $author)
+                            <a href="{{ route('authors.index', ['id' => $author->id]) }}" class="text-decoration-none">
+                                {{ $author->last_name }}@if(!$loop->last), @endif
+                            </a>
+                        @endforeach
                     </td>
                     <td>{{ $book->published_at->format('Y-m-d') }}</td>
                     <td>

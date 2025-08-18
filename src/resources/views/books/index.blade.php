@@ -11,6 +11,17 @@
 
     <div class="card">
         <div class="card-body">
+            @if(request()->has('id'))
+                @if($books->count() > 0)
+                    <div class="alert alert-info mb-3">
+                        Showing selected book
+                        <a href="{{ route('books.index') }}" class="float-end text-decoration-none">
+                            <i class="bi bi-x-lg"></i> Show all books
+                        </a>
+                    </div>
+                @endif
+            @endif
+
             <div class="row mb-3">
                 <div class="col-md-4">
                     <div class="input-group">

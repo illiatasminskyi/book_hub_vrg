@@ -5,6 +5,7 @@
                 <th>Last Name</th>
                 <th>First Name</th>
                 <th>Middle Name</th>
+                <th>Books</th>
                 <th>Actions</th>
             </tr>
         </thead>
@@ -14,6 +15,15 @@
                     <td>{{ $author->last_name }}</td>
                     <td>{{ $author->first_name }}</td>
                     <td>{{ $author->middle_name }}</td>
+                    <td style="width: 30%; white-space: normal;">
+                        <div class="books-list">
+                            @foreach($author->books as $book)
+                                <a href="{{ route('books.index', ['id' => $book->id]) }}" class="book-link">
+                                    {{ $book->title }}@if(!$loop->last),@endif
+                                </a>
+                            @endforeach
+                        </div>
+                    </td>
                     <td>
                         <button 
                             class="btn btn-sm btn-primary edit-author" 

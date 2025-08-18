@@ -15,13 +15,19 @@ class BookController extends Controller
     {
         $query = Book::with('authors');
 
+        if ($request->has('id')) {
+            $query->where('id', $request->get('id'));
+        }
+
         if ($request->has('search')) {
             $search = $request->get('search');
-            $query->where('title', 'like', "%{$search}%")
-                ->orWhereHas('authors', function ($q) use ($search) {
-                    $q->where('last_name', 'like', "%{$search}%")
-                        ->orWhere('first_name', 'like', "%{$search}%");
-                });
+            $query->where(function($q) use ($search) {
+                $q->where('title', 'like', "%{$search}%")
+                    ->orWhereHas('authors', function ($q) use ($search) {
+                        $q->where('last_name', 'like', "%{$search}%")
+                            ->orWhere('first_name', 'like', "%{$search}%");
+                    });
+            });
         }
 
         if ($request->has('sort')) {

@@ -11,6 +11,20 @@
 
     <div class="card">
         <div class="card-body">
+            @if(request()->has('id'))
+                @php
+                    $filteredAuthor = $authors->first();
+                @endphp
+                @if($filteredAuthor)
+                    <div class="alert alert-info mb-3">
+                        Showing results for author: {{ $filteredAuthor->first_name }} {{ $filteredAuthor->last_name }}
+                        <a href="{{ route('authors.index') }}" class="float-end text-decoration-none">
+                            <i class="bi bi-x-lg"></i> Clear filter
+                        </a>
+                    </div>
+                @endif
+            @endif
+
             <div class="row mb-3">
                 <div class="col-md-6">
                     <div class="input-group">

@@ -10,11 +10,18 @@ class AuthorController extends Controller
 {
     public function index(Request $request)
     {
-        $query = Author::withCount('books');
+        $query = Author::with('books')->withCount('books');
+
+        if ($request->has('id')) {
+            $query->where('id', $request->get('id'));
+        }
 
         if ($request->has('search')) {
             $search = $request->get('search');
-            $query->where('last_name', 'like', "%{$search}%")->orWhere('first_name', 'like', "%{$search}%");
+            $query->where(function($q) use ($search) {
+                $q->where('last_name', 'like', "%{$search}%")
+                  ->orWhere('first_name', 'like', "%{$search}%");
+            });
         }
 
         if ($request->has('sort')) {
